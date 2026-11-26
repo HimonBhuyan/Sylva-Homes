@@ -35,12 +35,16 @@ $serverlessEnv = [
     'DB_CONNECTION' => 'sqlite',
     'DB_DATABASE' => $tmpSqlite,
     'VIEW_COMPILED_PATH' => $tmpRoot . '/storage/framework/views',
-    'APP_CONFIG_CACHE' => $tmpRoot . '/bootstrap/cache/config.php',
-    'APP_ROUTES_CACHE' => $tmpRoot . '/bootstrap/cache/routes.php',
-    'APP_EVENTS_CACHE' => $tmpRoot . '/bootstrap/cache/events.php',
-    'APP_PACKAGES_CACHE' => $tmpRoot . '/bootstrap/cache/packages.php',
-    'APP_SERVICES_CACHE' => $tmpRoot . '/bootstrap/cache/services.php',
 ];
+
+// Laravel normalizeCachePath treats leading '/' or '\' as absolute (e.g. '/tmp' on Vercel Linux)
+if (str_starts_with($tmpRoot, '/') || str_starts_with($tmpRoot, '\\')) {
+    $serverlessEnv['APP_CONFIG_CACHE'] = $tmpRoot . '/bootstrap/cache/config.php';
+    $serverlessEnv['APP_ROUTES_CACHE'] = $tmpRoot . '/bootstrap/cache/routes.php';
+    $serverlessEnv['APP_EVENTS_CACHE'] = $tmpRoot . '/bootstrap/cache/events.php';
+    $serverlessEnv['APP_PACKAGES_CACHE'] = $tmpRoot . '/bootstrap/cache/packages.php';
+    $serverlessEnv['APP_SERVICES_CACHE'] = $tmpRoot . '/bootstrap/cache/services.php';
+}
 
 foreach ($serverlessEnv as $key => $value) {
     if (getenv($key) === false || getenv($key) === '') {
