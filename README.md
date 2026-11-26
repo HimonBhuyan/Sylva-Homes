@@ -23,3 +23,10 @@ php artisan serve
 ```
 
 Or serve directly via **XAMPP Apache** (e.g. `http://localhost:8080/Sylva%20Homes/`).
+
+## Deploy to Vercel
+This repository includes `vercel.json`, `.vercelignore`, and `api/index.php` (`vercel-php@0.7.3`) configured for Laravel serverless deployment:
+1. Import the GitHub repository into **Vercel**.
+2. Keep **Framework Preset** as `Other` (uses `vercel.json`).
+3. Optionally set `APP_KEY` (e.g., output of `php artisan key:generate --show`) and `APP_URL` (`https://your-project.vercel.app`) in **Vercel → Settings → Environment Variables**.
+4. Deploy — static assets in `public/` serve from Vercel's edge CDN while all Blade routes and `POST /consultation` run via `api/index.php` using `/tmp` storage and cookie sessions.

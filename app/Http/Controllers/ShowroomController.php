@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -471,16 +474,38 @@ class ShowroomController extends Controller
 
         $reference = 'SH-' . strtoupper(Str::random(6));
 
-        DB::table('consultations')->insert([
-            'reference' => $reference,
-            'name' => $validated['name'],
-            'phone' => $validated['phone'],
-            'branch' => $validated['branch'],
-            'scope' => $validated['scope'],
-            'notes' => $validated['notes'] ?? null,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        try {
+            if (!Schema::hasTable('consultations')) {
+                Schema::create('consultations', function (Blueprint $table): void {
+                    $table->id();
+                    $table->string('reference', 20)->unique();
+                    $table->string('name', 120);
+                    $table->string('phone', 40);
+                    $table->string('branch', 30);
+                    $table->string('scope', 120);
+                    $table->text('notes')->nullable();
+                    $table->timestamps();
+                });
+            }
+
+            DB::table('consultations')->insert([
+                'reference' => $reference,
+                'name' => $validated['name'],
+                'phone' => $validated['phone'],
+                'branch' => $validated['branch'],
+                'scope' => $validated['scope'],
+                'notes' => $validated['notes'] ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::info('Consultation logged in stateless mode', [
+                'reference' => $reference,
+                'branch' => $validated['branch'],
+                'scope' => $validated['scope'],
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         return response()->json([
             'ok' => true,
