@@ -1,8 +1,8 @@
 {
   "version": 2,
   "framework": null,
-  "buildCommand": "npm run build",
-  "outputDirectory": "public",
+  "buildCommand": "npm run build && rm -rf vercel-public && mkdir -p vercel-public && cp -R public/assets public/css public/js public/build public/favicon.ico public/robots.txt vercel-public/",
+  "outputDirectory": "vercel-public",
   "functions": {
     "api/index.php": {
       "runtime": "vercel-php@0.7.3"
