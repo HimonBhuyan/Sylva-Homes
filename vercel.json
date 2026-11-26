@@ -1,40 +1,37 @@
 {
   "version": 2,
   "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
   "functions": {
     "api/index.php": {
       "runtime": "vercel-php@0.7.3"
     }
   },
-  "routes": [
+  "headers": [
     {
-      "src": "/assets/(.*)",
-      "headers": {
-        "cache-control": "public, max-age=31536000, immutable"
-      },
-      "dest": "/public/assets/$1"
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
-      "src": "/css/(.*)",
-      "headers": {
-        "cache-control": "public, max-age=86400"
-      },
-      "dest": "/public/css/$1"
-    },
+      "source": "/(css|js)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
     {
-      "src": "/js/(.*)",
-      "headers": {
-        "cache-control": "public, max-age=86400"
-      },
-      "dest": "/public/js/$1"
-    },
-    {
-      "src": "/(favicon\\.ico|robots\\.txt)",
-      "dest": "/public/$1"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/api/index.php"
+      "source": "/((?!assets/|css/|js/|build/|favicon\\.ico|robots\\.txt).*)",
+      "destination": "/api/index.php"
     }
   ],
   "env": {
